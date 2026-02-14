@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💌 Bonne Saint-Valentin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #8b0000 0%, #b22222 50%, #dc143c 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Canvas pour les feux d'artifice légers */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Pétales de fleurs flottants */
+        .floating-petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .petal {
+            position: absolute;
+            color: #ffb6c1;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px #ff69b4;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.2;
+            }
+        }
+
+        /* Cœurs flottants en arrière-plan */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.5;
+            animation: float 8s linear infinite;
+            color: #ff69b4;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            width: 90%;
+            padding: 2rem;
+            background: rgba(139, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 182, 193, 0.5);
+            text-align: center;
+            transition: all 0.5s ease;
+            animation: fadeIn 1.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1, p {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .message-display {
+            min-height: 120px;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(220, 20, 60, 0.3);
+            border-radius: 15px;
+            border: 1px solid #ffb6c1;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            background: #ff1493;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ffb6c1;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background: #ff69b4;
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #8b0000;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 182, 193, 0.3);
+            border-radius: 2px;
+            margin: 2rem 0 1rem;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #ff1493;
+            transition: width 2s linear;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        /* Style pour la boîte cadeau */
+        .gift-box {
+            width: 200px;
+            height: 200px;
+            margin: 2rem auto;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.05);
+        }
+
+        .gift-lid {
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: 2px solid #fff;
+            transition: transform 0.5s ease;
+        }
+
+        .gift-lid.open {
+            transform: translateY(-30px) rotate(-5deg);
+        }
+
+        .gift-body {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #ff1493, #ff0040);
+            border-radius: 0 0 20px 20px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            border: 2px solid #fff;
+            border-top: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gift-ribbon {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 200px;
+            background: linear-gradient(135deg, #fff, #ffe4e1);
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 3;
+        }
+
+        .gift-ribbon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #fff, #ffe4e1);
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .gift-bow {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            z-index: 4;
+        }
+
+        .bow-left, .bow-right {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .bow-left {
+            left: -20px;
+            transform: rotate(-20deg);
+        }
+
+        .bow-right {
+            right: -20px;
+            transform: rotate(20deg);
+        }
+
+        .bow-center {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        .gift-message {
+            display: none;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .photo-frame {
+            width: 150px;
+            height: 150px;
+            margin: 1.5rem auto;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            font-size: 3rem;
+        }
+
+        .love-counter {
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            color: white;
+            padding: 1rem;
+            background: rgba(255, 20, 147, 0.3);
+            border-radius: 10px;
+            border: 1px solid #ffb6c1;
+            max-height: 300px;
+            overflow-y: auto;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        /* Animation de battement de cœur */
+        .heart-beat {
+            display: inline-block;
+            animation: beat 1.2s ease infinite;
+            color: #ff1493;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .message-display {
+                font-size: 1.1rem;
+            }
+            
+            .btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .gift-box {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="floating-petals" id="petals-container"></div>
+    <div class="floating-hearts" id="hearts-container"></div>
+    
+    <div class="container" id="main-container">
+        <!-- ÉTAPE 1 : Curiosité -->
+        <div id="step1">
+            <h1>💭</h1>
+            <div class="message-display">
+                Salut tu vas bien?
+            </div>
+            <button class="btn" id="btn-step1">✨ Ne clique surtout pas sur ce bouton, mais bon je sais que tu ne vas pas m'écouté vas y cheri😘💕 </button>
+        </div>
+
+        <!-- ÉTAPE 2 : Attachement -->
+        <div id="step2" style="display: none;">
+            <h1>💌</h1>
+            <div class="message-display" id="message-step2"></div>
+            <div class="progress-bar" id="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <button class="btn" id="btn-step2" disabled>⏳ Révélation...</button>
+        </div>
+
+        <!-- ÉTAPE 3 : Révélation finale avec cadeau -->
+        <div id="step3" style="display: none;">
+            <h1 class="heart-beat">🎁</h1>
+            <div class="message-display">
+                <p>Un cadeau t'attend👇😉...</p>
+            </div>
+            
+            <!-- Boîte cadeau interactive -->
+            <div class="gift-box" id="giftBox">
+                <div class="gift-bow">
+                    <div class="bow-left"></div>
+                    <div class="bow-right"></div>
+                    <div class="bow-center"></div>
+                </div>
+                <div class="gift-ribbon"></div>
+                <div class="gift-lid" id="giftLid"></div>
+                <div class="gift-body">
+                    <span style="color: white; font-size: 2rem;">?</span>
+                </div>
+            </div>
+            
+            <!-- Contenu du cadeau (caché initialement) -->
+            <div class="gift-message" id="giftMessage">
+                <!-- <div class="photo-frame" id="photoFrame">
+                    <div class="photo-placeholder" id="photoPlaceholder">📸</div>
+                    - Pour ajouter une vraie photo, décommente la ligne ci-dessous 
+                     <img src="ta-photo.jpg" alt="Notre photo"> 
+                </div>-->
+                
+                <div class="love-counter" id="love-counter">
+                    <span id="counter-value"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="romantic-music" loop style="display: none;">
+        <source src="#" type="audio/mp3">
+    </audio>
+
+    <script>
+        // Configuration personnalisable
+        const CONFIG = {
+            prenom: "Thomas", // À remplacer par TON prénom
+            partenaire: "Marie", // À remplacer par le prénom de ta baby
+            avecMusique: false,
+            musiqueUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+        };
+
+        // ===== SYSTÈME DE FEUX D'ARTIFICE LÉGER =====
+        class Fireworks {
+            constructor() {
+                this.canvas = document.getElementById('fireworks-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createFirework(x, y) {
+                const colors = ['#ff0040', '#ffd700', '#ff1493', '#ff69b4', '#ffffff'];
+                const particleCount = 30; // Réduit pour plus de légèreté
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 2 + Math.random() * 3; // Réduit
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    this.particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * velocity,
+                        vy: Math.sin(angle) * velocity,
+                        color: color,
+                        size: 2 + Math.random() * 3,
+                        life: 0.8 + Math.random() * 0.2,
+                        decay: 0.015 + Math.random() * 0.02
+                    });
+                }
+            }
+
+            createRandomFirework() {
+                const x = Math.random() * this.canvas.width;
+                const y = Math.random() * this.canvas.height * 0.4 + this.canvas.height * 0.2;
+                this.createFirework(x, y);
+            }
+
+            update() {
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.03;
+                    p.life -= p.decay;
+                    
+                    if (p.life <= 0 || p.y > this.canvas.height) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.globalCompositeOperation = 'lighter';
+                
+                for (const p of this.particles) {
+                    this.ctx.globalAlpha = p.life;
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.fill();
+                }
+                
+                this.ctx.globalAlpha = 1;
+                this.ctx.globalCompositeOperation = 'source-over';
+            }
+
+            animate() {
+                this.update();
+                this.draw();
+                requestAnimationFrame(() => this.animate());
+            }
+
+            burst(count = 3) {
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        this.createRandomFirework();
+                    }, i * 100);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser les feux d'artifice
+            const fireworks = new Fireworks();
+            fireworks.animate();
+
+            // Création des pétales
+            function createPetal() {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                const petals = ['🌸', '🌹', '🌺', '🌷', '💮'];
+                petal.innerHTML = petals[Math.floor(Math.random() * petals.length)];
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 5 + 4) + 's';
+                petal.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                petal.style.opacity = Math.random() * 0.5 + 0.3;
+                document.getElementById('petals-container').appendChild(petal);
+                
+                setTimeout(() => {
+                    petal.remove();
+                }, 9000);
+            }
+
+            // Création des cœurs
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = ['❤️', '💖', '💗', '💓', '💕'][Math.floor(Math.random() * 5)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                heart.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+                document.getElementById('hearts-container').appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 8000);
+            }
+
+            // Générer des pétales toutes les 200ms
+            setInterval(createPetal, 200);
+            // Générer des cœurs toutes les 300ms
+            setInterval(createHeart, 300);
+
+            // Gestion des étapes
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+            
+            const btnStep1 = document.getElementById('btn-step1');
+            const btnStep2 = document.getElementById('btn-step2');
+            
+            const messageStep2 = document.getElementById('message-step2');
+            const progressBar = document.getElementById('progress-bar');
+            const progress = document.getElementById('progress');
+            
+            const music = document.getElementById('romantic-music');
+
+            // Éléments du cadeau
+            const giftBox = document.getElementById('giftBox');
+            const giftLid = document.getElementById('giftLid');
+            const giftMessage = document.getElementById('giftMessage');
+            const counterValue = document.getElementById('counter-value');
+
+            // Initialiser la musique
+            if (CONFIG.avecMusique && CONFIG.musiqueUrl) {
+                music.querySelector('source').src = CONFIG.musiqueUrl;
+                music.load();
+            }
+
+            // ÉTAPE 1 → ÉTAPE 2
+            btnStep1.addEventListener('click', function() {
+                step1.style.display = 'none';
+                step2.style.display = 'block';
+                
+                // Petit feu d'artifice
+                fireworks.burst(4);
+                
+                messageStep2.innerHTML = `"Banh donc tu es arrivée jusqu'à la jeune reine 😒. Je reconnais la mon bae😘💕"`;
+                
+                progressBar.style.display = 'block';
+                setTimeout(() => {
+                    progress.style.width = '100%';
+                }, 100);
+                
+                setTimeout(() => {
+                    btnStep2.disabled = false;
+                    btnStep2.textContent = '💌 Clique pour voir ton cadeau';
+                }, 2000);
+            });
+
+            // ÉTAPE 2 → ÉTAPE 3
+            btnStep2.addEventListener('click', function() {
+                if (btnStep2.disabled) return;
+                
+                step2.style.display = 'none';
+                step3.style.display = 'block';
+                
+                // Feu d'artifice moyen
+                fireworks.burst(6);
+                
+                if (CONFIG.avecMusique) {
+                    music.play().catch(e => console.log("Musique bloquée par le navigateur"));
+                }
+                
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        createHeart();
+                        createPetal();
+                    }, i * 50);
+                }
+            });
+
+            // OUVERTURE DU CADEAU
+            giftBox.addEventListener('click', function() {
+                // Ouvrir le couvercle
+                giftLid.classList.add('open');
+                
+                // Feu d'artifice plus gros
+                fireworks.burst(8);
+                
+                // Afficher le message après un petit délai
+                setTimeout(() => {
+                    giftMessage.style.display = 'block';
+                    giftBox.style.display = 'none';
+                    
+                    // Afficher le poème
+                    counterValue.innerHTML = `Aujourd'hui n'est pas un jour comme les autres,<br><br>
+c'est le jour où je prends encore plus conscience<br>
+de la chance que j'ai de t'avoir dans ma vie ❤️<br><br>
+Merci pour ton sourire qui éclaire mes journées,<br>
+ta douceur qui apaise mon cœur<br>
+et ton amour qui me rend plus fort chaque jour 💫<br><br>
+Sache que je pense à toi,<br>
+que je t'aime sincèrement<br>
+et que mon cœur te choisit encore et toujours 💞<br><br>
+Bonne Saint-Valentin, ma baby 😘<br>
+Je t'aime 💖`;
+                    
+                    // Animation de cœurs et pétales
+                    for (let i = 0; i < 30; i++) {
+                        setTimeout(() => {
+                            createHeart();
+                            createPetal();
+                        }, i * 50);
+                    }
+                    
+                    // Feux d'artifice en rafale
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => {
+                            fireworks.burst(5);
+                        }, i * 300);
+                    }
+                }, 500);
+            });
+
+            btnStep1.addEventListener('mouseenter', function() {
+                createHeart();
+                createPetal();
+            });
+        });
+    </script>
+</body>
+</html>
